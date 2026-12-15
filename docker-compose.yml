@@ -1,0 +1,78 @@
+# Run FlatLedger with your chosen backend using Docker Compose profiles:
+#   docker compose --profile python up --build
+#   docker compose --profile rust up --build
+#   docker compose --profile go up --build
+#   docker compose --profile php up --build
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+  backend-python:
+    profiles: ["python"]
+    build: ./backends/python
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      DATABASE_PATH: /data/flatledger.db
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_EXPIRES_HOURS: ${JWT_EXPIRES_HOURS:-168}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    volumes:
+      - flatledger_data:/data
+    restart: unless-stopped
+
+  backend-rust:
+    profiles: ["rust"]
+    build: ./backends/rust
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      DATABASE_PATH: /data/flatledger.db
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_EXPIRES_HOURS: ${JWT_EXPIRES_HOURS:-168}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    volumes:
+      - flatledger_data:/data
+    restart: unless-stopped
+
+  backend-go:
+    profiles: ["go"]
+    build: ./backends/go
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      DATABASE_PATH: /data/flatledger.db
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_EXPIRES_HOURS: ${JWT_EXPIRES_HOURS:-168}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    volumes:
+      - flatledger_data:/data
+    restart: unless-stopped
+
+  backend-php:
+    profiles: ["php"]
+    build: ./backends/php
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      DATABASE_PATH: /data/flatledger.db
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_EXPIRES_HOURS: ${JWT_EXPIRES_HOURS:-168}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    volumes:
+      - flatledger_data:/data
+    restart: unless-stopped
+
+volumes:
+  flatledger_data:
